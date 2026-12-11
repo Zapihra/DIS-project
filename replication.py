@@ -1,4 +1,4 @@
-import postgresConnect as postgre
+import backend.postgresConnect as postgre
 
 from pymongo import MongoClient
 

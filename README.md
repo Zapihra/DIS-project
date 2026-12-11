@@ -11,3 +11,5 @@ University work for data intensive systems
 ### Dependencies
 - psycopg2
 - pymongo
+- FastAPI
+- 

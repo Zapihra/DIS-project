@@ -1,8 +1,16 @@
 import postgresConnect as postgre
 import mongodbConnect as mongo
 import csv
+from fastapi import FastAPI
 
-def main():
+app = FastAPI()
+
+
+@app.get("/")
+def read_root():
+    return {"Hello": "World"}
+
+""" def main():
     loop = True
 
     postgre.createTables()
@@ -336,4 +344,4 @@ Customer_Rating, Inventory_Level, Order_Year")
 
                 postgre.postgreDelete(choise2, product_ID, order_ID)
 
-main()
+main() """
