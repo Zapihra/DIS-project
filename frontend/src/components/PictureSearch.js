@@ -1,0 +1,1 @@
+//handles the search of pictures by tag
