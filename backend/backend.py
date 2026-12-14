@@ -21,11 +21,12 @@ def read_picture(id: str):
         media_type = picture["content_type"]
     )
 
+#adding picture to mongodb with picture_id from the path variable
 @app.post("/uploadpicture/{id}")
 async def write_picture(id:str, file: UploadFile = File(...)):
     
     mongo.mongodbWritePicture(file, id)
-    return
+    return {"msg": "Success"}
 
 """def main():
     
