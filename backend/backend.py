@@ -1,16 +1,35 @@
 import postgresConnect as postgre
 import mongodbConnect as mongo
 import csv
-from fastapi import FastAPI
+from fastapi import FastAPI, UploadFile, File
+from fastapi.responses import Response
 
 app = FastAPI()
-
 
 @app.get("/")
 def read_root():
     return {"Hello": "World"}
 
-""" def main():
+
+#based on picture_id the picture is fetched from mongodb and returned
+@app.get("/picture/{id}")
+def read_picture(id: str):
+    picture = mongo.mongodbReadPicture(id)
+
+    return Response (
+        content = picture["data"],
+        media_type = picture["content_type"]
+    )
+
+#adding picture to mongodb with picture_id from the path variable
+@app.post("/uploadpicture/{id}")
+async def write_picture(id:str, file: UploadFile = File(...)):
+    
+    mongo.mongodbWritePicture(file, id)
+    return {"msg": "Success"}
+
+"""def main():
+    
     loop = True
 
     postgre.createTables()
@@ -343,5 +362,5 @@ Customer_Rating, Inventory_Level, Order_Year")
                 product_ID = input("Give product_ID: ")
 
                 postgre.postgreDelete(choise2, product_ID, order_ID)
-
-main() """
+main()
+ """
