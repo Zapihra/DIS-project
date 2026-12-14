@@ -1,3 +1,4 @@
 venv/Lib
 .venv/
 __pychache__
+backend/__pychache__
