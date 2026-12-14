@@ -1,1 +1,3 @@
-/venv/Lib
+venv/Lib
+.venv/
+__pychache__
