@@ -1,4 +1,5 @@
 import psycopg2
+from psycopg2.extras import RealDictCursor
 
 def connectionOpen():
     #opening connection to postgres
@@ -129,6 +130,58 @@ def loadData():
 
     print("Data loaded")
 
+#Get all pictures by most viewed and by role (if pirvated then only admin can see)
+def getAllPictures(role="watcher"):
+    conn = connectionOpen()
+    cur =conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute("""
+        SELECT p.picture_id, p.title, p.is_private, p.clicks, u.display_name AS owner
+        FROM content.pictures p
+        JOIN content.users u ON u.user_id = p.owner_id
+        WHERE (%s = 'admin' OR p.is_private = FALSE)
+        ORDER BY p.clicks DESC
+    """, (role,))
+    rows = cur.fetchall()
+    connectionClose(conn)
+    return rows
 
+#Get pictures by title or tag. If the picture is privated then only admin can see
+def searchPictures(q="", by="title", role="watcher"):
+    conn = connectionOpen()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    searchQuery = """
+        SELECT DISTINCT p.picture_id, p.title, p.is_private, p.clicks, u.display_name AS owner
+        FROM content.pictures p
+        JOIN content.users u ON u.user_id = p.owner_id
+        LEFT JOIN content.picture_tags pt ON pt.picture_id = p.picture_id
+        LEFT JOIN content.tags t ON t.tag_id = pt.tag_id
+        WHERE (%s = 'admin' OR p.is_private = FALSE)
+    """
+    if by =="tag":
+        searchQuery += " AND t.tag_name ILIKE %s"
+    else:
+        searchQuery += " AND p.title ILIKE %s"
+    searchQuery += " ORDER BY p.clicks DESC LIMIT 50"
+    cur.execute(searchQuery, (role, f"%{q}%"))
+    rows = cur.fetchall()
+    connectionClose(conn)
+    return rows
 
-
+#Get picture page info and count it as +1 view (click)
+def getPicture(picture_id, role="watcher"):
+    conn = connectionOpen()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute("UPDATE content.pictures SET clicks = clicks + 1 WHERE picture_id = %s", (picture_id,))
+    cur.execute("""
+        SELECT p.picture_id, p.title, p.is_private, p.clicks, p.owner_id, u.display_name AS owner,
+        ARRAY (SELECT t.tag_name from content.picture_tags pt JOIN content.tags t ON t.tag_id = pt.tag_id WHERE pt.picture_id = p.picture_id) AS tags
+        FROM content.pictures p
+        JOIN content.users u ON u.user_id = p.owner_id
+        WHERE p.picture_id = %s
+    """, (picture_id,))
+    row = cur.fetchone()
+    conn.commit()
+    connectionClose(conn)
+    if row is None or (row["is_private"] and role != "admin"):
+        return None
+    return row
