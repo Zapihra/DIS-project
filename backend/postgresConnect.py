@@ -222,7 +222,7 @@ def postgreDelete(choise, ID1, ID2):
     return '''
 
 def createTables():
-    #floolowed the high level datamodel from part 1 of the project
+    #followed the high level datamodel from part 1 of the project (except changed role video_maker to content_maker which had been forgotten to be changed in the picture)
     #creating tables to postgres if they aren't there
     conn = connectionOpen()
     cur = conn.cursor()
