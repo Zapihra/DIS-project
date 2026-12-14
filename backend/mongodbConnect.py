@@ -1,4 +1,5 @@
 from pymongo import MongoClient
+from bson.binary import Binary
 
 def openConnection():
     #opening connection to replication mongodb database
@@ -15,11 +16,39 @@ def closeConnection(conn):
     #closing connection
     conn.close()
 
-def mongodbRead(customerInfo, storeInfo, transactionInfo):
+def mongodbWritePicture():
+    conn = openConnection()
+    db = conn["Project"]
+    col = db["PetStagram"]
+
+    with open("./Ahsoka.jpeg", "rb") as picture:
+        picture_data = picture.read()
+
+    col.insert_one({
+        "picture_id": "1939119fc0a5930b19526d17",
+        "original": True,
+        "content_type": "image/jpeg",
+        "data": Binary(picture_data)
+    })
+    
+    closeConnection(conn)
+    return
+
+#fetching picture through picture_id
+def mongodbReadPicture(id):
+    conn = openConnection()
+    db = conn["Project"]
+    col = db["PetStagram"]
+
+    picture = col.find_one({"picture_id": id})
+
+    closeConnection(conn)
+    return picture
+
+"""def mongodbRead(customerInfo, storeInfo, transactionInfo):
     conn = openConnection()
     db = conn["DIS"]
     col = db["StoreData"]
-
     #finding out what is wanted to search
     if customerInfo != "":
         #customer search
@@ -169,4 +198,5 @@ def mongodbDelete(choise, ID1, ID2):
         col.delete_one({"Transaction_ID": ID1, "Product_ID":ID2})
 
     closeConnection(conn)
-    return
+    return"""
+
