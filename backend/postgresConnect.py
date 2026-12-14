@@ -3,7 +3,7 @@ import sys
 
 def connectionOpen():
     #opening connection to postgres
-    conn_string = "host='localhost' dbname='SalesData' user='postgres' password='Admin'"
+    conn_string = "host='localhost' dbname='PetStagram' user='postgres' password='Admin'"
 
     try:
         conn = psycopg2.connect(conn_string)
@@ -18,7 +18,7 @@ def connectionClose(conn):
     conn.close()
     return       
 
-def postgreRead(productInfo, orderInfo, transactionInfo):
+'''def postgreRead(productInfo, orderInfo, transactionInfo):
 
     conn = connectionOpen()
     cursor = conn.cursor()
@@ -219,59 +219,71 @@ def postgreDelete(choise, ID1, ID2):
     conn.commit()
     connectionClose(conn)
 
-    return
+    return '''
 
 def createTables():
+    #followed the high level datamodel from part 1 of the project (except changed role video_maker to content_maker which had been forgotten to be changed in the picture)
     #creating tables to postgres if they aren't there
     conn = connectionOpen()
     cur = conn.cursor()
 
-    #####
-    #####
+    #Created with ChatGPT but the code is slightly changed -> Changed further for the course project
 
-    #Created with ChatGPT but the code is slightly changed
+    # Credentials kept apart from public content
+    cur.execute("CREATE SCHEMA IF NOT EXISTS credentials")
+    cur.execute("CREATE SCHEMA if NOT EXISTS content")
 
+    #Users
     cur.execute("""
-    CREATE TABLE IF NOT EXISTS product (
-    "Product_ID" TEXT,
-    "Product_Name" TEXT,
-    "Product_Category" TEXT,
-    "Product_Subcategory" TEXT
+    CREATE TABLE IF NOT EXISTS content.users (
+        "user_id" SERIAL PRIMARY KEY,
+        "username" TEXT UNIQUE NOT NULL,
+        "role" TEXT NOT NULL CHECK( role IN ('watcher','content_maker','admin')),
+        "can_comment" BOOLEAN NOT NULL DEFAULT TRUE,
+        "is_banned" BOOLEAN NOT NULL DEFAULT FALSE
     )
     """)
 
+    # user credentials
+    #If user is deleted from content.users the the auth row that is connected to them is deleted too
     cur.execute("""
-    CREATE TABLE IF NOT EXISTS "orderInfo" (
-    "Order_ID" TEXT,
-    "Product_ID" TEXT,
-    "Unit_Price" NUMERIC,
-    "Discount_Percentage" NUMERIC,
-    "Sales_Amount" NUMERIC,
-    "Cost_Amount" NUMERIC,
-    "Profit" NUMERIC,
-    "Order_Year" INTEGER,
-    "Sales_Channel" TEXT,
-    "Quantity" INTEGER
+    CREATE TABLE IF NOT EXISTS credentials.auth (
+        "user_id" INT PRIMARY KEY REFERENCES content.users(user_id) ON DELETE CASCADE,
+        "username" TEXT UNIQUE NOT NULL ,
+        "password_hash" TEXT NOT NULL
+    )
+    """)
+    #Pictures
+    #Zapihra could we use picture_id = MongoDB from PictureFile?
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS content.pictures(
+        "picture_id" TEXT PRIMARY KEY,
+        "owner_id" INT NOT NULL REFERENCES content.users(user_id) ON DELETE CASCADE,
+        "title" TEXT NOT NULL,
+        "is_private" BOOLEAN NOT NULL DEFAULT FALSE,
+        "clicks" INT NOT NULL DEFAULT 0
     )
     """)
 
+    #tag info
     cur.execute("""
-    CREATE TABLE IF NOT EXISTS "transactionInfo" (
-    "Transaction_ID" TEXT,
-    "Store_ID" TEXT,
-    "Product_ID" TEXT,
-    "Payment_Method" TEXT,
-    "Order_Status" TEXT,
-    "Shipping_Method" TEXT,
-    "Delivery_Days" NUMERIC,
-    "Return_Flag" TEXT,
-    "Return_Reason" TEXT,
-    "Sales_Representative" TEXT,
-    "Promotion_Code" TEXT,
-    "Customer_Rating" NUMERIC,
-    "Inventory_Level" NUMERIC
+    CREATE TABLE IF NOT EXISTS content.tags(
+        "tag_id" SERIAL PRIMARY KEY,
+        "tag_name" TEXT UNIQUE NOT NULL
     )
     """)
+
+    #comments for pictures
+    cur.execute("""
+    CREATE TABLE IF NOT EXISTS content.comments(
+        "comment_id" SERIAL,
+        "picture_id" TEXT NOT NULL REFERENCES content.pictures(picture_id) ON DELETE CASCADE,
+        "user_id" INT NOT NULL REFERENCES content.users(user_id) ON DELETE CASCADE,
+        "comment" TEXT NOT NULL,
+        "is_hidden" BOOLEAN NOT NULL DEFAULT FALSE
+    )
+    """)
+
 
     conn.commit()
 
