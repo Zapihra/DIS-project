@@ -1,7 +1,7 @@
 import postgresConnect as postgre
 import mongodbConnect as mongo
 import csv
-from fastapi import FastAPI
+from fastapi import FastAPI, UploadFile, File
 from fastapi.responses import Response
 
 app = FastAPI()
@@ -20,7 +20,12 @@ def read_picture(id: str):
         content = picture["data"],
         media_type = picture["content_type"]
     )
+
+@app.post("/uploadpicture/{id}")
+async def write_picture(id:str, file: UploadFile = File(...)):
     
+    mongo.mongodbWritePicture(file, id)
+    return
 
 """def main():
     

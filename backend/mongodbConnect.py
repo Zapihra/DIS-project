@@ -16,19 +16,16 @@ def closeConnection(conn):
     #closing connection
     conn.close()
 
-def mongodbWritePicture():
+def mongodbWritePicture(file,id):
     conn = openConnection()
     db = conn["Project"]
     col = db["PetStagram"]
 
-    with open("./Ahsoka.jpeg", "rb") as picture:
-        picture_data = picture.read()
-
     col.insert_one({
-        "picture_id": "1939119fc0a5930b19526d17",
+        "picture_id": id,
         "original": True,
-        "content_type": "image/jpeg",
-        "data": Binary(picture_data)
+        "content_type": file.content_type,
+        "data": file.file.read()
     })
     
     closeConnection(conn)
