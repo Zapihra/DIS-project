@@ -185,3 +185,49 @@ def getPicture(picture_id, role="watcher"):
     if row is None or (row["is_private"] and role != "admin"):
         return None
     return row
+
+#Get comments linked to picture hide privated (admin can see hidden comments)
+def getComments(picture_id, role="watcher"):
+    conn = connectionOpen()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute("""
+        SELECT c.comment_id, c.comment, c.is_hidden, u.display_name AS user_name
+        FROM content.comments c JOIN content.users u ON u.user_id = c.user_id
+        WHERE c.picture_id = %s AND (%s = 'admin' OR c.is_hidden = FALSE)
+        Order BY c.comment_id
+    """, (picture_id, role))
+    rows = cur.fetchall()
+    connectionClose(conn)
+    return rows
+
+#Adding a comment to the picture if user has the right to comment
+def addComment(user_id, picture_id, text):
+    conn = connectionOpen()
+    cur = conn.cursor()
+    try:
+        cur.execute("""
+            SELECT role, can_comment, is_banned FROM content.users WHERE user_id = %s FOR SHARE
+        """,(user_id,))
+        user = cur.fetchone()
+        if user is None:
+            return "User not found"
+        role, can_comment, is_banned = user
+        if role == "admin" or not can_comment or is_banned:
+            return False, "User can't comment"
+        cur.execute("""
+            SELECT 1 FROM content.pictures WHERE picture_id = %s FOR SHARE
+        """,(picture_id,))
+        if cur.fetchone() is None:
+            return False, "Picture does not exists"
+        cur.execute("""
+            INSERT INTO content.comments (picture_id, user_id, comment) VALUES (%s, %s, %s) RETURNING comment_id
+        """, (picture_id, user_id, text))
+        comment_id = cur.fetchone()[0]
+        conn.commit()
+        return True, comment_id
+    finally:
+        conn.rollback()
+        connectionClose(conn)
+
+
+
