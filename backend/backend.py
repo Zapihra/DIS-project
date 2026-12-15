@@ -93,7 +93,9 @@ def adminPrivate(picture_id: str, body: FlagValue):
         raise HTTPException(status_code = 404, detail = "Picture not found")
     return {"picture_id":picture_id, "is_private": body.value}
 
-
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("backend:app", host="localhost", port=4000, reload = True)
 
 """def main():
     
