@@ -3,8 +3,13 @@ import mongodbConnect as mongo
 import csv
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import Response
+from pydantic import BaseModel
 
 app = FastAPI()
+
+class newComment(BaseModel):
+    user_id: int
+    text:str
 
 @app.get("/")
 def read_root():
@@ -37,12 +42,29 @@ def pictures(q: str="", by: str ="title", role: str = "watcher"):
         return postgre.getAllPictures(role)
     return postgre.searchPictures(q, by, role)
 
+#Picture page
 @app.get("/pictures/{picture_id}")
 def picture(picture_id: str, role: str = "watcher"):
     pictu = postgre.getPicture(picture_id, role)
     if pictu is None:
         raise HTTPException(status_code=404, detail = "Picture not found")
     return pictu
+
+#Get picture's comments
+@app.get("/pictures/{picture_id}/comments")
+def comments(picture_id:str, role: str ="watcher"):
+    return postgre.getComments(picture_id, role)
+
+#Add comment to picture
+@app.post("/pictures/{picture_id}/comments")
+def addComment(picture_id:str, body: newComment):
+    ok, result = postgre.addComment(body.user_id, picture_id, body.text)
+    if not ok:
+        raise HTTPException(status_code=403, detail=result)
+    return {"comment_id": result}
+
+
+
 
 
 """def main():
