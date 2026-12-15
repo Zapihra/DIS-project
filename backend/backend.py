@@ -11,6 +11,9 @@ class newComment(BaseModel):
     user_id: int
     text:str
 
+class FlagValue(BaseModel):
+    value: bool
+
 @app.get("/")
 def read_root():
     return {"Hello": "World"}
@@ -63,7 +66,32 @@ def addComment(picture_id:str, body: newComment):
         raise HTTPException(status_code=403, detail=result)
     return {"comment_id": result}
 
+#For admin
+#Get users
+@app.get("/admin/users")
+def adimnUsers(q: str = ""):
+    return postgre.searchUsers(q)
 
+#Disable and enable commenting
+@app.patch("/admin/users/{user_id}/can_comment")
+def adminCanComment(user_id: int, body: FlagValue):
+    if not postgre.setCanComment(user_id, body.value):
+        raise HTTPException(status_code = 404, detail = "User not found")
+    return {"user_id":user_id, "can_comment": body.value}
+
+#Ban and unban user
+@app.patch("/admin/users/{user_id}/banned")
+def adminBan(user_id: int, body: FlagValue):
+    if not postgre.setBanned(user_id, body.value):
+        raise HTTPException(status_code = 404, detail = "User not found")
+    return {"user_id":user_id, "is_banned": body.value}
+
+#Set picture pirvate an unprivate
+@app.patch("/admin/pictures/{picture_id}/private")
+def adminPrivate(picture_id: str, body: FlagValue):
+    if not postgre.setPrivate(picture_id, body.value):
+        raise HTTPException(status_code = 404, detail = "Picture not found")
+    return {"picture_id":picture_id, "is_private": body.value}
 
 
 
