@@ -1,7 +1,7 @@
 import postgresConnect as postgre
 import mongodbConnect as mongo
 import csv
-from fastapi import FastAPI, UploadFile, File
+from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import Response
 
 app = FastAPI()
@@ -10,7 +10,7 @@ app = FastAPI()
 def read_root():
     return {"Hello": "World"}
 
-
+#Mongo
 #based on picture_id the picture is fetched from mongodb and returned
 @app.get("/picture/{id}")
 def read_picture(id: str):
@@ -27,6 +27,23 @@ async def write_picture(id:str, file: UploadFile = File(...)):
     
     mongo.mongodbWritePicture(file, id)
     return {"msg": "Success"}
+
+
+#Postgre
+#All pictures or search by title or tag
+@app.get("/pictures")
+def pictures(q: str="", by: str ="title", role: str = "watcher"):
+    if q == "":
+        return postgre.getAllPictures(role)
+    return postgre.searchPictures(q, by, role)
+
+@app.get("/pictures/{picture_id}")
+def picture(picture_id: str, role: str = "watcher"):
+    pictu = postgre.getPicture(picture_id, role)
+    if pictu is None:
+        raise HTTPException(status_code=404, detail = "Picture not found")
+    return pictu
+
 
 """def main():
     
