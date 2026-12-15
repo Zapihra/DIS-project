@@ -4,9 +4,19 @@ import csv
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
 
+#For React app (localhost:3000) to call this API
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+#bodies for requests
 class newComment(BaseModel):
     user_id: int
     text:str

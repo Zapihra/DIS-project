@@ -6,7 +6,7 @@ import WatcherPage from './components/WatcherPage';
 import LoginPage from './components/LoginPage';
 import WrongPage from './components/WrongPage'
 
-import {BrowserRouter as Router, Routes, Route} from "react-router-dom";
+import {BrowserRouter as Router, Routes, Route, Navigate} from "react-router-dom";
 
 function App() {
   return (
@@ -15,6 +15,7 @@ function App() {
     <Router>
       <div>
       <Routes>
+        <Route path='/' element={<Navigate to ='/login'/>}/>
         <Route path='*' element={<WrongPage/>}/>
         <Route path='/login' element={<LoginPage/>}/>
         <Route path='/home' element={<HomePage/>}/>
