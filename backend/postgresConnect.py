@@ -229,5 +229,37 @@ def addComment(user_id, picture_id, text):
         conn.rollback()
         connectionClose(conn)
 
+# Admin can search users. No credentials shown in user info
+def searchUsers(q=""):
+    conn = connectionOpen()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute("""
+        SELECT user_id, display_name, role, can_comment, is_banned
+        FROM content.users WHERE display_name ILIKE %s
+        ORDER BY user_id LIMIT 50
+    """, (f"%{q}%",))
+    rows = cur.fetchall()
+    connectionClose(conn)
+    return rows
 
+# Table and column name are set don't use user input
+def _setFlag(table, column, keyColumn, key, value):
+    conn = connectionOpen()
+    cur = conn.cursor()
+    cur.execute(f"UPDATE {table} SET {column} = %s WHERE {keyColumn} = %s", (value, key))
+    change = cur.rowcount
+    conn.commit()
+    connectionClose(conn)
+    return change == 1
 
+#diable and able commenting for user
+def setCanComment(user_id, value):
+    return _setFlag("content.users", "can_comment", "user_id", user_id, value)
+
+#Ban and un band user
+def setBanned(user_id, value):
+    return _setFlag("content.users", "is_banned", "user_id", user_id, value)
+
+#Hide and show pictures
+def setPrivate(picture_id, value):
+    return _setFlag("content.pictures", "is_private", "picture_id", picture_id, value)
