@@ -1,5 +1,5 @@
 import psycopg2
-import sys
+from psycopg2.extras import RealDictCursor
 
 def connectionOpen():
     #opening connection to postgres
@@ -7,6 +7,7 @@ def connectionOpen():
 
     try:
         conn = psycopg2.connect(conn_string)
+        conn.set_client_encoding('UTF8')
 
         return conn
 
@@ -17,209 +18,6 @@ def connectionClose(conn):
     # closing connection
     conn.close()
     return       
-
-'''def postgreRead(productInfo, orderInfo, transactionInfo):
-
-    conn = connectionOpen()
-    cursor = conn.cursor()
-
-    
-    #finding out if what is wanted to read from postgre
-    if productInfo != "":
-        idCheck = productInfo.split("P")
-            
-        if idCheck[0] == "" and idCheck[1].isdigit():
-            cursor.execute("""SELECT * FROM product WHERE "Product_ID" = (%s)""", (productInfo,))
-        else:
-            cursor.execute("""SELECT * FROM product WHERE "Product_Name" = (%s)""", (productInfo,))
-
-    elif transactionInfo != "":
-        cursor.execute("""SELECT * FROM "trasnactionInfo" WHERE "Transaction_ID" = (%s)""", (transactionInfo,))
-
-    elif orderInfo != "":
-        cursor.execute("""SELECT * FROM "orderInfo" WHERE "Order_ID" = (%s)""", (orderInfo,))
-
-    records = cursor.fetchall()
-
-    #printing records
-    if len(records) == 1:
-        print(records)
-
-    elif len(records) > 1:
-        for record in records:
-            print(record)
-    else:
-        print("No data")
-
-    connectionClose(conn)
-    return
-
-def postgeReadWide(searchInfo, searchValue):
-
-    conn = connectionOpen()
-    cursor = conn.cursor()
-    listOfHeadersTransactionInfo = [ #transaction headers
-        "Transaction_ID", "Store_ID", "Payment_Method", 
-        "Order_Status", "Shipping_Method", "Delivery_Days",
-        "Return_Flag", "Return_Reason", "Sales_Representative", "Promotion_Code",
-        "Customer_Rating", "Inventory_Level"]
-
-    listOfHeadersProduct = [ #product headers
-        "Product_ID","Product_Name", "Product_Category", "Product_Subcategory"]
-
-    listOfHeadersOrderInfo = [ #order headers
-        "Order_ID", "Unit_Price", "Discount_Percentage", "Sales_Amount", "Cost_Amount",
-        "Profit", "Order_Year", "Sales_Channel", "Quantity"]
-
-    listOfIntegerHeaders = ["Quantity", "Order_Year"]
-
-    #finding out if search value is integer, float or string
-    if searchValue.isdigit() and searchInfo in listOfIntegerHeaders:
-        searchValue = int(searchValue)
-    elif searchValue.isdigit():
-        searchValue = float(searchValue)
-
-    #printing what is found about the header
-    if searchInfo in listOfHeadersTransactionInfo:
-        #header found in transaction
-        query = """SELECT * FROM "transactionInfo" WHERE "{searchInfo}" = %s""".format(searchInfo=searchInfo)
-        cursor.execute(query, (searchValue,))
-
-        records = cursor.fetchall()
-                
-        if len(records) == 1:
-            print(records)
-        elif len(records) > 1:
-            for record in records:
-                print(record)
-
-    if searchInfo in listOfHeadersProduct:
-        #header found in product
-        query = """SELECT * FROM product WHERE "{searchInfo}" = %s""".format(searchInfo=searchInfo)
-        cursor.execute(query, (searchValue,)) 
-
-        records = cursor.fetchall()
-                
-        if len(records) == 1:
-            print(records)
-        elif len(records) > 1:
-            for record in records:
-                print(record)
-
-    if searchInfo in listOfHeadersOrderInfo:
-        #header found in order
-        query = """SELECT * FROM "orderInfo" WHERE "{searchInfo}" = %s""".format(searchInfo=searchInfo)
-        cursor.execute(query, (searchValue))
-
-        records = cursor.fetchall()
-                
-        if len(records) == 1:
-            print(records)
-        elif len(records) > 1:
-            for record in records:
-                print(record)    
-
-    elif searchInfo not in listOfHeadersTransactionInfo and searchInfo not in listOfHeadersProduct and searchInfo not in listOfHeadersOrderInfo:
-        print("No data in postgreSQL")
-
-    connectionClose(conn)
-    return
-
-def postgreWrite(choise, info):
-    #writing to postgres
-    conn = connectionOpen()
-    cursor = conn.cursor()
-
-    if choise == 3:
-        #adding new product if it doesn't exist
-        query = """SELECT * FROM product WHERE "Product_ID" = %s"""
-        cursor.execute(query, (info[0],))
-    
-        records = cursor.fetchall()
-                
-        if len(records) >= 1:
-            connectionClose(conn)
-            return
-        else:
-            cursor.execute("""INSERT INTO product ("Product_ID", "Product_Name", "Product_Category", "Product_Subcategory") VALUES (%s, %s, %s, %s)""",
-            (info[0], info[1], info[2], info[3]))
-            conn.commit()
-
-    if choise == 5:
-        #adding new order if it doesn't already exist
-        query = """SELECT * FROM "orderInfo" WHERE "Order_ID" = (%s) AND "Product_ID" = (%s)"""
-        cursor.execute(query, (info[0], info[9]))
-
-        records = cursor.fetchall()
-
-        if len(records) >= 1:
-            #print("Order with this ID and product already exists")
-            connectionClose(conn)
-            return
-        else:
-            cursor.execute("""INSERT INTO "orderInfo" ("Order_ID", "Unit_Price", "Discount_Percentage", "Sales_Amount", "Cost_Amount", "Profit", "Order_Year", "Sales_Channel", "Quantity", "Product_ID") \
-                VALUES ((%s), (%s), (%s), (%s), (%s), (%s), (%s), (%s), (%s), (%s))""", (info[0], info[1], info[2], info[3], info[4], info[5], info[6], info[7], info[8], info[9]))
-            conn.commit()
-    
-    connectionClose(conn)
-    return
-
-def postgreUpdate(choise, info):
-    conn = connectionOpen()
-    cur = conn.cursor()
-    #updating postgres
-
-    if choise == 2:
-        #Product
-        query = """SELECT * FROM product WHERE "Product_ID" = %s"""
-        cur.execute(query, (info[0],))
-            
-        records = cur.fetchall()
-                        
-        if len(records) == 0:
-            print("Product with this ID doesn't exist")
-        else:
-            query = """UPDATE product SET "Product_Name" = (%s), "Product_Category" = (%s), "Product_Subcategory" = (%s) WHERE "Product_ID" = (%s)"""
-
-            cur.execute(query, (info[1], info[2], info[3], info[0]))
-
-    elif choise == 4:
-        #order
-
-        query = """SELECT * FROM "orderInfo" WHERE "Order_ID" = %s AND "Product_ID" = %s"""
-        cur.execute(query, (info[0], info[9]))
-
-        records = cur.fetchall()
-        
-        if len(records) == 0:
-            print("Order with this ID and product doesn't exist")
-        else:
-            query = """UPDATE "orderInfo" SET "Unit_Price" = (%s), "Discount_Percentage" = (%s), "Sales_Amount" = (%s), "Cost_Amount" = (%s), "Profit" = (%s), "Order_Year" = (%s), "Sales_Channel" = (%s), "Quantity" = (%s) WHERE "Order_ID" = (%s) AND "Product_ID" = (%s)"""
-            cur.execute(query, (info[1], info[2], info[3], info[4], info[5], info[6], info[7], info[8], info[0], info[9]))
-
-    conn.commit()
-    connectionClose(conn)
-    return
-
-def postgreDelete(choise, ID1, ID2):
-
-    conn = connectionOpen()
-    cur = conn.cursor()
-
-    if choise == 3:
-        #product
-        query = """DELETE FROM product WHERE "Product_ID" = (%s)"""
-        cur.execute(query, (ID1,))
-
-    elif choise == 5:
-        #order
-        query = """DELETE FROM "orderInfo" WHERE "Product_ID" = (%s) AND "Order_ID" = (%s)"""
-        cur.execute(query, (ID1, ID2))
-
-    conn.commit()
-    connectionClose(conn)
-
-    return '''
 
 def createTables():
     #followed the high level datamodel from part 1 of the project (except changed role video_maker to content_maker which had been forgotten to be changed in the picture)
@@ -237,7 +35,7 @@ def createTables():
     cur.execute("""
     CREATE TABLE IF NOT EXISTS content.users (
         "user_id" SERIAL PRIMARY KEY,
-        "username" TEXT UNIQUE NOT NULL,
+        "display_name" TEXT UNIQUE NOT NULL,
         "role" TEXT NOT NULL CHECK( role IN ('watcher','content_maker','admin')),
         "can_comment" BOOLEAN NOT NULL DEFAULT TRUE,
         "is_banned" BOOLEAN NOT NULL DEFAULT FALSE
@@ -273,6 +71,15 @@ def createTables():
     )
     """)
 
+    #Connection between pictures and tags
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS content.picture_tags(
+            "picture_id" TEXT REFERENCES content.pictures(picture_id) ON DELETE CASCADE,
+            "tag_id" INT REFERENCES content.tags(tag_id) ON DELETE CASCADE,
+            PRIMARY KEY (picture_id, tag_id)
+        )
+        """)
+
     #comments for pictures
     cur.execute("""
     CREATE TABLE IF NOT EXISTS content.comments(
@@ -284,14 +91,175 @@ def createTables():
     )
     """)
 
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_comments_picture ON content.comments(picture_id)")
 
     conn.commit()
-
-    #####
-    #####
     cur.close()
     connectionClose(conn)
 
+# load data olny the postgres data from petstagram_data folder 
+def loadData():
+    conn = connectionOpen()
+    cur = conn.cursor()
 
+    cur.execute("SELECT COUNT(*) FROM content.users")
+    if cur.fetchone()[0]>0:
+        print("There is data already")
+        connectionClose(conn)
+        return
+# keep the same order as csv files 
+    files = [("users.csv", "content.users (user_id, display_name, role, can_comment, is_banned)"),
+             ("auth.csv", "credentials.auth (user_id, username, password_hash)"),
+             ("pictures.csv", "content.pictures(picture_id, owner_id, title, is_private, clicks)"),
+             ("tags.csv", "content.tags (tag_id, tag_name)"),
+             ("picture_tags.csv", "content.picture_tags (picture_id, tag_id)"),
+             ("comments.csv", "content.comments (comment_id, picture_id, user_id, comment, is_hidden)"),
+             ]
+    for fileName, name in files:
+        with open("../petstagram_data/" + fileName, encoding="utf-8") as f:
+            cur.copy_expert(f"COPY {name} FROM STDIN WITH (FORMAT csv, HEADER true)", f)
 
+# Because ids come from the csv the serial counter need to be moved past the highest id https://www.geeksforgeeks.org/postgresql/postgresql-serial/
+    cur.execute("SELECT setval(pg_get_serial_sequence('content.users', 'user_id'), (SELECT MAX(user_id) FROM content.users))")
+    cur.execute("SELECT setval(pg_get_serial_sequence('content.tags', 'tag_id'), (SELECT MAX(tag_id) FROM content.tags))")
+    cur.execute("SELECT setval(pg_get_serial_sequence('content.comments', 'comment_id'), (SELECT MAX(comment_id) FROM content.comments))")
 
+    conn.commit()
+    cur.close()
+    connectionClose(conn)
+
+    print("Data loaded")
+
+#Get all pictures by most viewed and by role (if pirvated then only admin can see)
+def getAllPictures(role="watcher"):
+    conn = connectionOpen()
+    cur =conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute("""
+        SELECT p.picture_id, p.title, p.is_private, p.clicks, u.display_name AS owner
+        FROM content.pictures p
+        JOIN content.users u ON u.user_id = p.owner_id
+        WHERE (%s = 'admin' OR p.is_private = FALSE)
+        ORDER BY p.clicks DESC
+    """, (role,))
+    rows = cur.fetchall()
+    connectionClose(conn)
+    return rows
+
+#Get pictures by title or tag. If the picture is privated then only admin can see
+def searchPictures(q="", by="title", role="watcher"):
+    conn = connectionOpen()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    searchQuery = """
+        SELECT DISTINCT p.picture_id, p.title, p.is_private, p.clicks, u.display_name AS owner
+        FROM content.pictures p
+        JOIN content.users u ON u.user_id = p.owner_id
+        LEFT JOIN content.picture_tags pt ON pt.picture_id = p.picture_id
+        LEFT JOIN content.tags t ON t.tag_id = pt.tag_id
+        WHERE (%s = 'admin' OR p.is_private = FALSE)
+    """
+    if by =="tag":
+        searchQuery += " AND t.tag_name ILIKE %s"
+    else:
+        searchQuery += " AND p.title ILIKE %s"
+    searchQuery += " ORDER BY p.clicks DESC LIMIT 50"
+    cur.execute(searchQuery, (role, f"%{q}%"))
+    rows = cur.fetchall()
+    connectionClose(conn)
+    return rows
+
+#Get picture page info and count it as +1 view (click)
+def getPicture(picture_id, role="watcher"):
+    conn = connectionOpen()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute("UPDATE content.pictures SET clicks = clicks + 1 WHERE picture_id = %s", (picture_id,))
+    cur.execute("""
+        SELECT p.picture_id, p.title, p.is_private, p.clicks, p.owner_id, u.display_name AS owner,
+        ARRAY (SELECT t.tag_name from content.picture_tags pt JOIN content.tags t ON t.tag_id = pt.tag_id WHERE pt.picture_id = p.picture_id) AS tags
+        FROM content.pictures p
+        JOIN content.users u ON u.user_id = p.owner_id
+        WHERE p.picture_id = %s
+    """, (picture_id,))
+    row = cur.fetchone()
+    conn.commit()
+    connectionClose(conn)
+    if row is None or (row["is_private"] and role != "admin"):
+        return None
+    return row
+
+#Get comments linked to picture hide privated (admin can see hidden comments)
+def getComments(picture_id, role="watcher"):
+    conn = connectionOpen()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute("""
+        SELECT c.comment_id, c.comment, c.is_hidden, u.display_name AS user_name
+        FROM content.comments c JOIN content.users u ON u.user_id = c.user_id
+        WHERE c.picture_id = %s AND (%s = 'admin' OR c.is_hidden = FALSE)
+        Order BY c.comment_id
+    """, (picture_id, role))
+    rows = cur.fetchall()
+    connectionClose(conn)
+    return rows
+
+#Adding a comment to the picture if user has the right to comment
+def addComment(user_id, picture_id, text):
+    conn = connectionOpen()
+    cur = conn.cursor()
+    try:
+        cur.execute("""
+            SELECT role, can_comment, is_banned FROM content.users WHERE user_id = %s FOR SHARE
+        """,(user_id,))
+        user = cur.fetchone()
+        if user is None:
+            return "User not found"
+        role, can_comment, is_banned = user
+        if role == "admin" or not can_comment or is_banned:
+            return False, "User can't comment"
+        cur.execute("""
+            SELECT 1 FROM content.pictures WHERE picture_id = %s FOR SHARE
+        """,(picture_id,))
+        if cur.fetchone() is None:
+            return False, "Picture does not exists"
+        cur.execute("""
+            INSERT INTO content.comments (picture_id, user_id, comment) VALUES (%s, %s, %s) RETURNING comment_id
+        """, (picture_id, user_id, text))
+        comment_id = cur.fetchone()[0]
+        conn.commit()
+        return True, comment_id
+    finally:
+        conn.rollback()
+        connectionClose(conn)
+
+# Admin can search users. No credentials shown in user info
+def searchUsers(q=""):
+    conn = connectionOpen()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute("""
+        SELECT user_id, display_name, role, can_comment, is_banned
+        FROM content.users WHERE display_name ILIKE %s
+        ORDER BY user_id LIMIT 50
+    """, (f"%{q}%",))
+    rows = cur.fetchall()
+    connectionClose(conn)
+    return rows
+
+# Table and column name are set don't use user input
+def _setFlag(table, column, keyColumn, key, value):
+    conn = connectionOpen()
+    cur = conn.cursor()
+    cur.execute(f"UPDATE {table} SET {column} = %s WHERE {keyColumn} = %s", (value, key))
+    change = cur.rowcount
+    conn.commit()
+    connectionClose(conn)
+    return change == 1
+
+#diable and able commenting for user
+def setCanComment(user_id, value):
+    return _setFlag("content.users", "can_comment", "user_id", user_id, value)
+
+#Ban and un band user
+def setBanned(user_id, value):
+    return _setFlag("content.users", "is_banned", "user_id", user_id, value)
+
+#Hide and show pictures
+def setPrivate(picture_id, value):
+    return _setFlag("content.pictures", "is_private", "picture_id", picture_id, value)
