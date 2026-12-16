@@ -1,6 +1,5 @@
 import postgresConnect as postgre
 import mongodbConnect as mongo
-import csv
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import Response
 from pydantic import BaseModel
@@ -28,6 +27,7 @@ class FlagValue(BaseModel):
 def read_root():
     postgre.createTables()
     postgre.loadData()
+    mongo.mongodbAddPicturesFromData()
 
 #Mongo
 #based on picture_id the picture is fetched from mongodb and returned

@@ -1,5 +1,7 @@
 from pymongo import MongoClient
 from bson.binary import Binary
+import os
+from os import listdir
 
 def openConnection():
     #opening connection to replication mongodb database
@@ -42,6 +44,32 @@ def mongodbReadPicture(id):
 
     closeConnection(conn)
     return picture
+
+#adding pictures from petstagram data
+def mongodbAddPicturesFromData():
+    conn = openConnection()
+    db = conn["Project"]
+    col = db["PetStagram"]
+
+    numb = col.count_documents({})
+    if numb == 0:
+        path = "../petstagram_data/pictures/"
+        for pictures in os.listdir(path):
+            with open(path + pictures, 'rb') as p:
+                content = p.read()
+
+                pic = pictures.split(".")
+                col.insert_one({
+                    "picture_id": pic[0],
+                    "original": True,
+                    "content_type": "image/jpeg",
+                    "data": content
+                })
+    else: 
+        print("Data already in database")
+    
+    closeConnection(conn)
+    return
 
 """def mongodbUpdate(table, choise, info):
     conn = openConnection()
