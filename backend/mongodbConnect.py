@@ -6,7 +6,7 @@ from os import listdir
 def openConnection():
     #opening connection to replication mongodb database
     try: 
-        uri = "mongodb://localhost:27018/,localhost:27019?replicaSet=rs0"
+        uri = "mongodb://localhost:27018,localhost:27019/?replicaSet=rs0"
         client  = MongoClient(uri)
         
         return client

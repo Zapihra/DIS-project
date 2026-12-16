@@ -83,7 +83,7 @@ def createTables():
     #comments for pictures
     cur.execute("""
     CREATE TABLE IF NOT EXISTS content.comments(
-        "comment_id" SERIAL,
+        "comment_id" SERIAL PRIMARY KEY,
         "picture_id" TEXT NOT NULL REFERENCES content.pictures(picture_id) ON DELETE CASCADE,
         "user_id" INT NOT NULL REFERENCES content.users(user_id) ON DELETE CASCADE,
         "comment" TEXT NOT NULL,
@@ -191,7 +191,7 @@ def getComments(picture_id, role="watcher"):
     conn = connectionOpen()
     cur = conn.cursor(cursor_factory=RealDictCursor)
     cur.execute("""
-        SELECT c.comment_id, c.comment, c.is_hidden, u.display_name AS user_name
+        SELECT c.comment_id, c.useR_id, c.comment, c.is_hidden, u.display_name AS user_name
         FROM content.comments c JOIN content.users u ON u.user_id = c.user_id
         WHERE c.picture_id = %s AND (%s = 'admin' OR c.is_hidden = FALSE)
         Order BY c.comment_id
@@ -210,7 +210,7 @@ def addComment(user_id, picture_id, text):
         """,(user_id,))
         user = cur.fetchone()
         if user is None:
-            return "User not found"
+            return False, "User not found"
         role, can_comment, is_banned = user
         if role == "admin" or not can_comment or is_banned:
             return False, "User can't comment"
@@ -229,6 +229,40 @@ def addComment(user_id, picture_id, text):
         conn.rollback()
         connectionClose(conn)
 
+#Delete comment. Only user who made the comment can delete their comment, picture owner can delete comments under their picture and admin can delete all comments
+def deletComment(comment_id, user_id):
+    conn = connectionOpen()
+    cur = conn.cursor()
+    try:
+        cur.execute("""
+            SELECT c.user_id, p.owner_id
+            FROM content.comments c 
+            JOIN content.pictures p ON p.picture_id = c.picture_id
+            WHERE c.comment_id =%s
+            FOR UPDATE OF c """, (comment_id,))
+        row = cur.fetchone()
+        if row is None:
+            return False, "Comment not found"
+        author_id, owner_id = row
+
+        cur.execute("""SELECT role, is_banned FROM content.users WHERE user_id =%s""", (user_id,))
+        user = cur.fetchone()
+        if user is None:
+            return False, "User is not found"
+        role, is_banned = user
+
+        allowed = (role == "admin") or (not is_banned and user_id in (author_id, owner_id))
+        if not allowed:
+            return False, "not allowed to delete this comment"
+
+        cur.execute("""DELETE FROM content.comments WHERE comment_id = %s""", (comment_id,))
+        conn.commit()
+        return True, comment_id
+    finally:
+        conn.rollback()
+        connectionClose(conn)
+
+
 # Admin can search users. No credentials shown in user info
 def searchUsers(q=""):
     conn = connectionOpen()
@@ -236,7 +270,7 @@ def searchUsers(q=""):
     cur.execute("""
         SELECT user_id, display_name, role, can_comment, is_banned
         FROM content.users WHERE display_name ILIKE %s
-        ORDER BY user_id LIMIT 50
+        ORDER BY user_id
     """, (f"%{q}%",))
     rows = cur.fetchall()
     connectionClose(conn)

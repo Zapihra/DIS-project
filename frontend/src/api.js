@@ -1,6 +1,6 @@
 //Functions are clled from this file
 //backend address
-const API = "http://localhost:4000";
+const API = "http://localhost:8000";
 
 // for mongo images need one too here
 
@@ -31,6 +31,7 @@ export const api = {
     setCanComment: (id,value) => request("PATCH", `/admin/users/${id}/can_comment`,{value}),
     setBanned: (id,value) => request("PATCH", `/admin/users/${id}/banned`,{value}),
     setPrivate: (id,value) => request("PATCH", `/admin/pictures/${id}/private`,{value}),
+    deleteComment: (commentId, userId) => request("DELETE", `/comments/${commentId}?user_id=${userId}`),
 }
 
 
