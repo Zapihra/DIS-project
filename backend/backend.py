@@ -76,6 +76,15 @@ def addComment(picture_id:str, body: newComment):
         raise HTTPException(status_code=403, detail=result)
     return {"comment_id": result}
 
+#Delete comment
+@app.delete("/comments/{comment_id}")
+def deleteComment(comment_id: int, user_id: int):
+    ok, result = postgre.deletComment(comment_id, user_id)
+    if not ok:
+        status = 404 if result == "Comment not found" else 403
+        raise HTTPException(status_code=status, detail=result)
+    return {"deleted": result}
+
 #For admin
 #Get users
 @app.get("/admin/users")
