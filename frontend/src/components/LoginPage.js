@@ -11,6 +11,7 @@ const USER_OPTIONS = [
 const LoginPage = () => {
     const navigate = useNavigate();
 
+    // save vhosen user and go to their starting page
     const choose = (user) => {
         localStorage.setItem("user", JSON.stringify(user));
         navigate(user.role === "admin" ? "/admin" : "/home");
