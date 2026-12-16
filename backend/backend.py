@@ -105,7 +105,7 @@ def adminPrivate(picture_id: str, body: FlagValue):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("backend:app", host="localhost", port=4000, reload = True)
+    uvicorn.run("backend:app", host="localhost", port=8000, reload = True)
 
 """def main():
     

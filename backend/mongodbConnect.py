@@ -4,7 +4,7 @@ from bson.binary import Binary
 def openConnection():
     #opening connection to replication mongodb database
     try: 
-        uri = "mongodb://localhost:27018/,localhost:27019?replicaSet=rs0"
+        uri = "mongodb://localhost:27018,localhost:27019/?replicaSet=rs0"
         client  = MongoClient(uri)
         
         return client
@@ -42,6 +42,8 @@ def mongodbReadPicture(id):
 
     closeConnection(conn)
     return picture
+
+
 
 """def mongodbUpdate(table, choise, info):
     conn = openConnection()

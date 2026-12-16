@@ -236,7 +236,7 @@ def searchUsers(q=""):
     cur.execute("""
         SELECT user_id, display_name, role, can_comment, is_banned
         FROM content.users WHERE display_name ILIKE %s
-        ORDER BY user_id LIMIT 50
+        ORDER BY user_id
     """, (f"%{q}%",))
     rows = cur.fetchall()
     connectionClose(conn)

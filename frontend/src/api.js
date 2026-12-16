@@ -1,6 +1,6 @@
 //Functions are clled from this file
 //backend address
-const API = "http://localhost:4000";
+const API = "http://localhost:8000";
 
 // for mongo images need one too here
 
