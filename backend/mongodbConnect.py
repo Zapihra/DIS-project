@@ -80,7 +80,7 @@ def getTwentyPictures():
     db = conn["Project"]
     col = db["PetStagram"]
 
-    res = col.find({"picture_id": {"$regex": random.choice(rand) + ".*" + random.choice(rad) + ".*" + random.choice(rand)}}).limit(20)
+    res = col.aggregate([{"$sample": {"size": 20}}])
 
     for picture in res:
         returnList.append(picture["picture_id"])
