@@ -34,6 +34,7 @@ export const api = {
     deleteComment: (commentId, userId) => request("DELETE", `/comments/${commentId}?user_id=${userId}`),
     getHome: () => request("GET", `/picture/getHome`),
     userInfo: (userId) => request("GET", `/user/${userId}/login`),
+    getPicture: (id) => request("GET", `/picture/${id}`)
 }
 
 
