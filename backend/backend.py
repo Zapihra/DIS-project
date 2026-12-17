@@ -91,6 +91,16 @@ def deleteComment(comment_id: int, user_id: int):
 def adimnUsers(q: str = ""):
     return postgre.searchUsers(q)
 
+#Get user info
+@app.get("/user/{user_id}/login")
+def getUserInfo(user_id:int):
+    u = postgre.getUser(user_id)
+    if u is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    if u["is_banned"]:
+        raise HTTPException(status_code=403, detail="This user is banned")
+    return u
+
 #Disable and enable commenting
 @app.patch("/admin/users/{user_id}/can_comment")
 def adminCanComment(user_id: int, body: FlagValue):
