@@ -32,9 +32,9 @@ def read_root():
 #Mongo
 @app.get("/picture/getHome")
 def getTwentyPictures():
-    returnList = mongo.getTwentyPictures()
+    return mongo.getTwentyPictures()
 
-    return returnList
+     
 
 #based on picture_id the picture is fetched from mongodb and returned
 @app.get("/picture/{id}")

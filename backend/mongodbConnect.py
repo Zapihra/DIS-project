@@ -1,6 +1,7 @@
 from pymongo import MongoClient
 from bson.binary import Binary
 import os
+import random
 from os import listdir
 
 def openConnection():
@@ -72,13 +73,14 @@ def mongodbAddPicturesFromData():
     return
 
 def getTwentyPictures():
+    rand = ["a","b","c","d","e","f"]
+    rad = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
     returnList = []
     conn = openConnection()
     db = conn["Project"]
     col = db["PetStagram"]
 
-
-    res = col.find().limit(20)
+    res = col.find({"picture_id": {"$regex": random.choice(rand) + ".*" + random.choice(rad) + ".*" + random.choice(rand)}}).limit(20)
 
     for picture in res:
         returnList.append(picture["picture_id"])

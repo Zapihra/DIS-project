@@ -4,7 +4,8 @@ import AdminPage from './components/AdminPage';
 import HomePage from './components/HomePage';
 import WatcherPage from './components/WatcherPage';
 import LoginPage from './components/LoginPage';
-import WrongPage from './components/WrongPage'
+import WrongPage from './components/WrongPage';
+import 'bootstrap/dist/css/bootstrap.min.css';
 
 import {BrowserRouter as Router, Routes, Route, Navigate} from "react-router-dom";
 
