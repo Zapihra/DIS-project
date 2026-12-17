@@ -53,6 +53,11 @@ async def write_picture(id:str, file: UploadFile = File(...)):
     return {"msg": "Success"}
 
 #Postgre
+
+@app.get("/private")
+def private():
+    return postgre.getPictureStatus()
+
 #All pictures or search by title or tag
 @app.get("/pictures")
 def pictures(q: str="", by: str ="title", role: str = "watcher"):

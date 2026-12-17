@@ -167,6 +167,16 @@ def searchPictures(q="", by="title", role="watcher"):
     connectionClose(conn)
     return rows
 
+#get picture status of isprivate
+def getPictureStatus():
+    conn = connectionOpen()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    searchQuery = """SELECT DISTINCT p.picture_id FROM content.pictures p WHERE (p.is_private = true)"""
+    cur.execute(searchQuery)
+    rows = cur.fetchall()
+    connectionClose(conn)
+    return rows
+
 #Get picture page info and count it as +1 view (click)
 def getPicture(picture_id, role="watcher"):
     conn = connectionOpen()
