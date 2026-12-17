@@ -20,7 +20,7 @@ function App() {
         <Route path='/login' element={<LoginPage/>}/>
         <Route path='/home' element={<HomePage/>}/>
         <Route path='/admin' element={<AdminPage/>}/>
-        <Route path='/watcher/:profile/:picture' element={<WatcherPage/>}/>
+        <Route path='/watcher/:picture' element={<WatcherPage/>}/>
       </Routes>
       </div>
     </Router>
