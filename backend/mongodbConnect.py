@@ -71,6 +71,22 @@ def mongodbAddPicturesFromData():
     closeConnection(conn)
     return
 
+def getTwentyPictures():
+    returnList = []
+    conn = openConnection()
+    db = conn["Project"]
+    col = db["PetStagram"]
+
+
+    res = col.find().limit(20)
+
+    for picture in res:
+        returnList.append(picture["picture_id"])
+    
+    conn.close()
+
+    return returnList
+
 """def mongodbUpdate(table, choise, info):
     conn = openConnection()
     db = conn["DIS"]

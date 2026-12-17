@@ -30,6 +30,12 @@ def read_root():
     mongo.mongodbAddPicturesFromData()
 
 #Mongo
+@app.get("/picture/getHome")
+def getTwentyPictures():
+    returnList = mongo.getTwentyPictures()
+
+    return returnList
+
 #based on picture_id the picture is fetched from mongodb and returned
 @app.get("/picture/{id}")
 def read_picture(id: str):
@@ -46,7 +52,6 @@ async def write_picture(id:str, file: UploadFile = File(...)):
     
     mongo.mongodbWritePicture(file, id)
     return {"msg": "Success"}
-
 
 #Postgre
 #All pictures or search by title or tag
