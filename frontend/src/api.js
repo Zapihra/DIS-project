@@ -22,6 +22,7 @@ async function request(method, path, body){
 }
 
 //One function per end point and all URLs are in one place so if anything need changing can be changed here
+//https://medium.com/@wolfflucas/the-definitive-guide-to-make-api-calls-in-react-4c4da98f4d1c
 export const api = {
     pictures: (q,by,role) => request("GET", `/pictures?q=${encodeURIComponent(q)}&by=${by}&role=${role}`),
     picture: (id, role) => request("GET", `/pictures/${id}?role=${role}`),
@@ -34,7 +35,7 @@ export const api = {
     deleteComment: (commentId, userId) => request("DELETE", `/comments/${commentId}?user_id=${userId}`),
     getHome: () => request("GET", `/picture/getHome`),
     userInfo: (userId) => request("GET", `/user/${userId}/login`),
-    getPicture: (id) => request("GET", `/picture/${id}`)
+    getPrivate: () => request("GET", `/private`)
 }
 
 

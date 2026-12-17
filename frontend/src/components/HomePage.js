@@ -18,9 +18,29 @@ const HomePage = () => {
 
         if (effectDone.current === false){
             const pictures = [];
+            const private_id = [];
+            //get privated ids to a list
+            api.getPrivate().then(items => {
+                for (let i = 0; i < items.length; i++) {
+                    const obj = items[i]
+                    private_id.push(obj["picture_id"])
+                }
+            })
+
             api.getHome().then( items => {
-            for (let i = 0; i < 20; i = i + 4) {
-                pictures.push([items[i], items[i+1], items[i+2], items[i+3]])           
+                console.log(items)
+                //compare the privated list to the random list gotten
+                const revied = [];
+                for (let j = 0; j < items.length; j++) {
+                    if (!private_id.includes(items[j])){
+                            revied.push(items[j])
+                        }
+                }
+                
+                console.log(revied)
+
+                for (let i = 0; i < 20; i = i + 4) {
+                    pictures.push([revied[i], revied[i+1], revied[i+2], revied[i+3]])           
             }
             setPic(pictures);
             setLoading(false);

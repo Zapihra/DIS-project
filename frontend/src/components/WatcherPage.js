@@ -41,7 +41,7 @@ const WatcherPage = () => {
                     </h2>
                     <img className="watcher" src={`http://localhost:8000/picture/${picture}`}></img>
                     {imageFailed ? <div className="image-placeholder"> No image for {info.picture_id}</div>
-                    : <p>Picture here</p>}
+                    : <p></p>}
 
                     <p className="muted"> by {info.owner} · {info.clicks} views</p>
                     <p>{info.tags.map((t)=> <span key={t} className="tag">#{t}</span>)}</p>

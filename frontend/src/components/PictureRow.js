@@ -3,7 +3,6 @@ import {Link} from 'react-router-dom';
 import './css/pictureRow.css';
 
 const PictureRow = ({row}) => {
-    console.log(row)
 
     return(
         <Container>
