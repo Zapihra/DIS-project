@@ -31,8 +31,8 @@ def read_root():
 
 #Mongo
 @app.get("/picture/getHome")
-def getTwentyPictures():
-    return mongo.getTwentyPictures()
+def getThirtyPictures():
+    return mongo.getThirtyPictures()
      
 
 #based on picture_id the picture is fetched from mongodb and returned
@@ -53,7 +53,7 @@ async def write_picture(id:str, file: UploadFile = File(...)):
     return {"msg": "Success"}
 
 #Postgre
-
+#get picture_id of privated pictures
 @app.get("/private")
 def private():
     return postgre.getPictureStatus()

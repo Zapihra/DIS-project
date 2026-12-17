@@ -71,13 +71,13 @@ def mongodbAddPicturesFromData():
     closeConnection(conn)
     return
 
-def getTwentyPictures():
+def getThirtyPictures():
     returnList = []
     conn = openConnection()
     db = conn["Project"]
     col = db["PetStagram"]
 
-    res = col.aggregate([{"$sample": {"size": 20}}])
+    res = col.aggregate([{"$sample": {"size": 30}}])
 
     for picture in res:
         returnList.append(picture["picture_id"])
