@@ -28,3 +28,32 @@
   color: #61dafb;
 }
 
+.clickable {cursor: pointer;}
+.clickable:hover {background: wheat;}
+.muted {color: lightgray;}
+button {margin-left: 4px;}
+.private {color: #b00; font-weight: bold;}
+.list {list-style: none; padding: 0}
+.list li {border: 1px solid wheat; border-radius: 6px; padding: 8px 12px; margin: 6px 0;}
+.tag {background: wheat; border-radius: 4px; padding: 1px 6px; margin-right: 4px;}
+.error {color: red;}
+
+
+
+
+.admin-page {max-width: 1100px; margin: 0 auto; padding: 16px;}
+.admin-header {display: flex; align-items: center; gap: 40px; margin-bottom: 16px;}
+.admin-header h2 {margin: 0; font-weight: normal;}
+.admin-header .spacer {flex:1}
+.box-button {background: lightblue; border: 1px solid lightgrey; padding: 10px 16px; cursor: pointer;}
+.admin-columns {display: grid; grid-template-columns: 1fr 1fr; gap: 16px;}
+.admin-column {display: flex; flex-direction: column; gap: 8px; min-width: 0;}
+.admin-search {border:1px solid #333; padding: 8px; display: flex; gap: 4px; justify-content: center;}
+.admin-search form {display: flex; gap: 4px;width: 100%;}
+.admin-search input {flex:1; min-width: 0;}
+.admin-list {list-style: none; margin: 0; padding: 8px 16px; border: 1px solid #333; height: 65vh; overflow-y: auto;}
+.admin-list li {display: flex; align-items: center; gap: 8px;padding: 6px 0;border-bottom: 1px solid #eee;}
+.admin-name {flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.admin-actions {display: flex; gap: 4px;}
+.link-button {background: none; border: none; cursor: pointer; color: black; padding: 2px 6px; white-space: nowrap;}
+.link-button:hover {text-decoration: underline;}

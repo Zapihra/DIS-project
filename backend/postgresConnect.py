@@ -262,6 +262,14 @@ def deletComment(comment_id, user_id):
         conn.rollback()
         connectionClose(conn)
 
+#Get status of one user
+def getUser(user_id):
+    conn = connectionOpen()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    cur.execute("""SELECT user_id, display_name, role, can_comment, is_banned FROM content.users WHERE user_id = %s""", (user_id,))
+    row = cur.fetchone()
+    connectionClose(conn)
+    return row
 
 # Admin can search users. No credentials shown in user info
 def searchUsers(q=""):

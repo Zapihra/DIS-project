@@ -32,7 +32,8 @@ export const api = {
     setBanned: (id,value) => request("PATCH", `/admin/users/${id}/banned`,{value}),
     setPrivate: (id,value) => request("PATCH", `/admin/pictures/${id}/private`,{value}),
     deleteComment: (commentId, userId) => request("DELETE", `/comments/${commentId}?user_id=${userId}`),
-    getHome: () => request("GET", `/picture/getHome`)
+    getHome: () => request("GET", `/picture/getHome`),
+    userInfo: (userId) => request("GET", `/user/${userId}/login`),
 }
 
 
