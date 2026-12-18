@@ -42,7 +42,7 @@ const Comment = ({pictureId, ownerId}) =>{
     // admins can't comment do no need to show them form
     //Show comments newest first
     return (
-        <div>
+        <div className="comment">
             <h3> Comments ({comments.length})</h3>
             {user.role !== "admin" && (
                 <form onSubmit={submit}>
