@@ -28,7 +28,7 @@ const HomePage = () => {
             })
 
             api.getHome().then( items => {
-                console.log(items)
+                
                 //compare the privated list to the random list gotten
                 const revied = [];
                 for (let j = 0; j < items.length; j++) {
@@ -36,8 +36,6 @@ const HomePage = () => {
                             revied.push(items[j])
                         }
                 }
-                
-                console.log(revied)
 
                 for (let i = 0; i < 20; i = i + 4) {
                     pictures.push([revied[i], revied[i+1], revied[i+2], revied[i+3]])           

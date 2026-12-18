@@ -2,6 +2,8 @@
 
 import { Link, useNavigate } from "react-router-dom";
 import { currentUser } from "../api";
+import './css/topBar.css';
+import SearchBar from "./SearchBar";
 
 const TopBar = () =>{
     const navigate =useNavigate();
@@ -15,10 +17,11 @@ const TopBar = () =>{
 
     return (
         <div className="topbar">
-            <Link to= "/home">home</Link>
-            {user?.role === "admin" && <Link to="/admin">Admin</Link>}
+            <Link to= "/home" className="link">home</Link>
+            {user?.role === "admin" && <Link to="/admin" className="link">Admin</Link>}
+            <SearchBar/>
             <span className="muted">{user?.display_name} ({user?.role})</span>
-            <button onClick={logout}>Switch users</button>
+            <button onClick={logout} className="switchButton">Switch users</button>
         </div>
     );
 };

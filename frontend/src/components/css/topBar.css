@@ -1,0 +1,33 @@
+div.topbar{
+    width: 100%;
+    padding-bottom: 30px;
+    padding-top: 20px;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+a.link{
+    background-color:lightblue;
+    padding: 10px;
+    color: black;
+    text-decoration: none;
+    margin-right: 20px;
+    margin-left: 15px;
+}
+
+form.searchBar{
+    position:absolute;
+    left: 230px;
+    top: 2%;
+}
+
+span.muted{
+    position: absolute;
+    right: 200px;
+    padding: auto;
+}
+
+button.switchButton{
+    position: absolute;
+    right: 50px;
+}
