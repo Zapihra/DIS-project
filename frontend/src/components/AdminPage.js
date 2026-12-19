@@ -98,7 +98,7 @@ const AdminPage = () => {
                     <ul className="admin-list">
                         {pictures.map((p) =>(
                             <li key={p.picture_id}>
-                                <span className=" admin-name clickable" onClick={() => navigate (`/watcher/${p.owner}/${p.picture_id}`)}>
+                                <span className=" admin-name clickable" onClick={() => navigate (`/watcher/${p.picture_id}`)}>
                                     {p.title}
                                     {p.is_private && <span className="private"> · private</span>}
                                 </span>
