@@ -1,10 +1,11 @@
+//search bar for topbar
+//allows watcher and admin search by title only
+//when searched redirected to search page
 import { useState} from "react";
-import {api} from '../api.js';
 import {useNavigate} from 'react-router-dom';
 
 const SearchBar = () => {
     const [q, setQ] = useState("");
-    const [by, setBy] = useState("title");
     const navigate = useNavigate();
 
     const submit = (e) =>{
