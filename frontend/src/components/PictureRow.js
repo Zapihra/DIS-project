@@ -3,30 +3,19 @@ import {Link} from 'react-router-dom';
 import './css/pictureRow.css';
 
 const PictureRow = ({row}) => {
-
+    
     return(
         <Container>
             <Row>
+                {row.map((img, index)=> (
                 <Col xs={12} md={3}>
-                    <Link to={`/watcher/${row[0]}`}>
-                        <img className='home' src={`http://localhost:8000/picture/${row[0]}`} width={250} height={200}></img>
-                    </Link>
+                    {img ? (
+                    <Link to={`/watcher/${img}`}>
+                        <img className='home' src={`http://localhost:8000/picture/${img}`} width={250} height={200}></img>
+                    </Link>) : (<div></div>)}
                 </Col>
-                <Col xs={12} md={3}>
-                    <Link to={`/watcher/${row[1]}`}>
-                        <img className='home' src={`http://localhost:8000/picture/${row[1]}`} width={250} height={200}></img>
-                    </Link>
-                </Col>
-                <Col xs={12} md={3}>
-                    <Link to={`/watcher/${row[2]}`}>
-                        <img className='home' src={`http://localhost:8000/picture/${row[2]}`} width={250} height={200}></img>
-                    </Link>
-                </Col>
-                <Col xs={12} md={3}>
-                    <Link to={`/watcher/${row[3]}`}>
-                        <img className='home' src={`http://localhost:8000/picture/${row[3]}`} width={250} height={200}></img>
-                    </Link>
-                </Col>
+
+                ))}
             </Row>
 
         </Container>

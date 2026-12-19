@@ -9,7 +9,8 @@ const SearchBar = () => {
 
     const submit = (e) =>{
         e.preventDefault();
-        navigate(`/search/${q}`)
+        navigate(`/search/${q}`);
+        window.location.reload();
     };
 
     return (

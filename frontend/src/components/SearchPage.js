@@ -12,40 +12,33 @@ const SearchPage = () => {
     const [loading, setLoading] = useState(true);
     const effectDone = useRef(false)
 
+    
+
     useEffect(() => {
 
         if (effectDone.current === false){
             
             const pictures = [];
-            const private_id = [];
-            const url = new URL(window.location.href)
-            console.log(url)
-            api.pictures(title,"").then(items => {console.log(items)});
+            const revied = [];
 
-            //get privated ids to a list
-            api.getPrivate().then(items => {
-                for (let i = 0; i < items.length; i++) {
-                    const obj = items[i]
-                    private_id.push(obj["picture_id"])
-                }
-            })
+            api.pictures(title,"").then(items => {
 
-            // api.getHome().then( items => {
+                items.forEach(pic => {
+                    if (!pic["is_private"]) {
+                        revied.push(pic["picture_id"])
+                    } 
+                    
+                });
                 
-            //     //compare the privated list to the random list gotten
-            //     const revied = [];
-            //     for (let j = 0; j < items.length; j++) {
-            //         if (!private_id.includes(items[j])){
-            //                 revied.push(items[j])
-            //             }
-            //     }
+                for (let i = 0; i < revied.length; i = i + 4) {
+                    pictures.push([revied[i], revied[i+1], revied[i+2], revied[i+3]])           
+                }
 
-            //     for (let i = 0; i < 20; i = i + 4) {
-            //         pictures.push([revied[i], revied[i+1], revied[i+2], revied[i+3]])           
-            // }
-            // setPic(pictures);
-            // setLoading(false);
-            // })
+                setPic(pictures)
+                
+            });
+            
+            setLoading(false);
             effectDone.current = true;
         }
         
@@ -59,7 +52,6 @@ const SearchPage = () => {
             <TopBar/>
                 
             {pic.map((index)=>(<PictureRow row={index}/>))}
-
 
         </div>
     )

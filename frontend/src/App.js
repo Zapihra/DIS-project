@@ -18,6 +18,7 @@ function App() {
       <div>
       <Routes>
         <Route path='/' element={<Navigate to ='/login'/>}/>
+        <Route path='/search' element={<Navigate to ='/home'/>}/>
         <Route path='*' element={<WrongPage/>}/>
         <Route path='/login' element={<LoginPage/>}/>
         <Route path='/home' element={<HomePage/>}/>

@@ -17,7 +17,7 @@ const TopBar = () =>{
 
     return (
         <div className="topbar">
-            <Link to= "/home" className="link">home</Link>
+            <Link to= "/home" className="link" reloadDocument>home</Link>
             {user?.role === "admin" && <Link to="/admin" className="link">Admin</Link>}
             <SearchBar/>
             <span className="muted">{user?.display_name} ({user?.role})</span>
