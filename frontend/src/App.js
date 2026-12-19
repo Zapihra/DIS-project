@@ -5,6 +5,7 @@ import HomePage from './components/HomePage';
 import WatcherPage from './components/WatcherPage';
 import LoginPage from './components/LoginPage';
 import WrongPage from './components/WrongPage';
+import SearchPage from './components/SearchPage';
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 import {BrowserRouter as Router, Routes, Route, Navigate} from "react-router-dom";
@@ -22,6 +23,7 @@ function App() {
         <Route path='/home' element={<HomePage/>}/>
         <Route path='/admin' element={<AdminPage/>}/>
         <Route path='/watcher/:picture' element={<WatcherPage/>}/>
+        <Route path='/search/:title' element={<SearchPage/>}/>
       </Routes>
       </div>
     </Router>
