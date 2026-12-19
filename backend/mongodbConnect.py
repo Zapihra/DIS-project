@@ -71,6 +71,7 @@ def mongodbAddPicturesFromData():
     closeConnection(conn)
     return
 
+#getting thirty picture id by random for the home page
 def getThirtyPictures():
     returnList = []
     conn = openConnection()

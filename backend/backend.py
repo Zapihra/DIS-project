@@ -23,6 +23,7 @@ class newComment(BaseModel):
 class FlagValue(BaseModel):
     value: bool
 
+#prepping mongodb and postgres with data
 @app.get("/")
 def read_root():
     postgre.createTables()
@@ -30,6 +31,8 @@ def read_root():
     mongo.mongodbAddPicturesFromData()
 
 #Mongo
+
+#getting thirty pictures for homepage
 @app.get("/picture/getHome")
 def getThirtyPictures():
     return mongo.getThirtyPictures()
@@ -53,7 +56,9 @@ async def write_picture(id:str, file: UploadFile = File(...)):
     mongo.mongodbWritePicture(file, id)
     return {"msg": "Success"}
 
+
 #Postgre
+
 #get picture_id of privated pictures
 @app.get("/private")
 def private():
