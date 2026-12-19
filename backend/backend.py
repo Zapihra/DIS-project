@@ -38,8 +38,9 @@ def getThirtyPictures():
 #based on picture_id the picture is fetched from mongodb and returned
 @app.get("/picture/{id}")
 def read_picture(id: str):
+    if id == "undefined":
+        return "noPicture"
     picture = mongo.mongodbReadPicture(id)
-
     return Response (
         content = picture["data"],
         media_type = picture["content_type"]
